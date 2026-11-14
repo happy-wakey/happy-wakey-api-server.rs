@@ -106,4 +106,20 @@ mod tests {
             TransitionDisposition::Rejected
         );
     }
+    #[test]
+    fn missing_deadline_only_changes_snooze_admission() {
+        for state in STATES {
+            for event in EVENTS {
+                let without_deadline = decide(state, event, 7, 7, false);
+                let with_deadline = decide(state, event, 7, 7, true);
+                if event == Event::Snooze {
+                    assert_eq!(without_deadline.disposition, TransitionDisposition::Rejected);
+                    assert_eq!(without_deadline.next, state);
+                } else {
+                    assert_eq!(without_deadline, with_deadline);
+                }
+            }
+        }
+    }
+
 }
